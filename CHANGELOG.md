@@ -63,3 +63,19 @@
 - **Decision & justification:** Option 1 — the student chose the first of her own two variants: show the empty-result message with a control back to `?page=1`; the URL keeps `?page=99999` until the user uses that control, because the message itself is what the requested URL describes. `?page=abc` stays normalized to `page=1` before any request (decided earlier).
 - **Concepts explained:** Why `replace` silently rewrites history while the message variant keeps the user's original request visible; and that a failed/empty response and the URL can still describe the same thing without being inconsistent.
 - **TODO:** Commit the decision log, then slice 1 — `pnpm add react-router` and the route skeleton with placeholder screens.
+
+## 2026-12-21 — Slice 1: router installed, route skeleton with placeholders
+
+- **Did:** Installed `react-router` (^8.5.5, fetched through the local proxy after the registry route timed out). `main.tsx` wraps `App` in `BrowserRouter basename={import.meta.env.BASE_URL}`. `App.tsx` defines the tree: `/` → `<Navigate to="/characters?page=1" replace />`; a pathless layout route rendering `Layout` (header + `NavLink`s + `Outlet`); `/characters` → `CharactersPage` with an `index` child rendering `null` and a `:id` child rendering `CharacterDetailPage`; `/about`; `*` → `NotFoundPage`. Placeholder pages contain no data fetching. `App.test.tsx` updated to mount `App` under `MemoryRouter`. `vite.config.ts` gained `server: { open: true, host: '127.0.0.1', port: 3000 }`.
+- **Options considered:** Code reviewed against the logged decisions and `docs/TASK.md`. Points raised: the `*` route sits **outside** the layout, so the 404 screen has no header/nav and renders its own `<main>`; the detail's close link derives its target from the current search params and loses `page` when the URL carries `search` but no `page`; `server.open` is a repo-wide opinionated setting; the smoke test passes via the redirect but does not assert it.
+- **Decision & justification:** Implementation follows the logged decisions (declarative mode, URL schema, empty index child, placeholders only). Open points were listed back to the student instead of being decided by the assistant.
+- **Concepts explained:** Pathless layout route vs nested layout; `index` child as the "nothing selected" state; `NavLink` matching descendant paths without `end`; `MemoryRouter` as the test harness around a router that lives in `main.tsx`.
+- **TODO:** Student to decide where the 404 screen lives (inside the shared layout or standalone) and to keep `page` in the detail's close link. Next slice: API module + list with URL-synced pagination and search.
+
+## 2026-12-21 — 404 screen stays outside the shared layout
+
+- **Did:** Recorded the placement of the 404 screen after the slice-1 review. No code changed for this decision — the existing tree already matched it.
+- **Options considered:** **Standalone** route outside `Layout` (no header/nav, the page brings its own `<main>` and `<h1>`) vs **inside** the shared layout (navigation preserved, but the page must not render a second `<main>`, and `Layout`'s `<h1>` would then sit next to the 404 heading). Criteria: consistency of navigation, heading structure for screen readers, what the E2E layer asserts (the "back to catalog" link exists in both), and how clearly the route tree reads.
+- **Decision & justification:** Standalone — the student stated this was not accidental: "I choose to keep the error page separate", so `*` stays outside the layout route.
+- **Concepts explained:** Why a nested `<main>` element would be invalid markup and what the multiple-`<h1>` question means for a screen reader; that a route outside a layout route simply does not render that layout.
+- **TODO:** Commit slice 1, then slice 2 — API module + list with URL-synced pagination and search.
