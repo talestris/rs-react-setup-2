@@ -79,3 +79,19 @@
 - **Decision & justification:** Standalone — the student stated this was not accidental: "I choose to keep the error page separate", so `*` stays outside the layout route.
 - **Concepts explained:** Why a nested `<main>` element would be invalid markup and what the multiple-`<h1>` question means for a screen reader; that a route outside a layout route simply does not render that layout.
 - **TODO:** Commit slice 1, then slice 2 — API module + list with URL-synced pagination and search.
+
+## 2026-12-21 — API layer: correct endpoints + discriminated result
+
+- **Did:** Typed API module `src/api/charactersApi.ts` with `Character`/`CharactersResponse` types, an `ApiError` carrying `status`, and `AbortSignal` support on both calls. Endpoint fixed to `https://rickandmortyapi.com/api/character` for the list and `.../api/character/:id` for the detail. The list call now returns a discriminated result instead of a fake "empty page" sentinel; the detail still throws `ApiError` on 404.
+- **Options considered:** How "no data" should cross the API boundary — a sentinel empty response, throwing `ApiError`, or a discriminated result — criteria: explicitness of the contract for the UI, how it is mocked in RTL (`reject` vs `resolve`), whether a fake `pages: 0` state can leak into pagination math, and how the two different 404s (out-of-range page vs empty search) get different messages given the API returns the same body for both. Reading: the verified API behaviour (see concepts).
+- **Decision & justification:** The third variant — a discriminated result for the list: `{ kind: 'ok', data }` / `{ kind: 'Not found' }`, so the UI narrows on `kind` instead of guessing from an empty array.
+- **Concepts explained:** TypeScript narrowing on a discriminated union; verified API facts — `/api/character?page=0`, `?page=abc`, `?page=-1` all return **200 with page 1** (the server silently substitutes, so normalizing `page` in the URL is our job, not the server's), `?page=43` and `?name=r&page=999` return 404, and `/api/character/999999` returns 404 `{"error":"Character not found"}`.
+- **TODO:** Decide whether `fetchCharacterById` also returns a union (contract consistency with the list) or keeps throwing; handle `AbortError` separately from real failures; add the unit test for the module (`vi.stubGlobal`).
+
+## 2026-12-21 — API contract unified: 404 is data, everything else is an exception
+
+- **Did:** Reworked `fetchCharacterById` to return `CharacterResult` instead of throwing on 404, so both calls share one contract. The literal was renamed to `'not-found'` for consistency. `pnpm lint`, `tsc --noEmit` and `oxfmt --check` are clean.
+- **Options considered:** Keep the mixed style (list returns a union, detail throws) with an explanation, or unify both calls. Criteria: one question should get one answer in the page components, the UX of "record does not exist" differs from a transport/server failure, and mocking in RTL should not require two idioms. Reading/facts used: verified API responses for the list and the detail (see the previous entry).
+- **Decision & justification:** Unified contract — `{ kind: 'ok', data }` / `{ kind: 'not-found' }` for both calls, with `ApiError` reserved for other non-OK statuses. In the student's words: "so the whole API module has one predictable contract for 404 and the ways of checking data do not mix".
+- **Concepts explained:** The rule the module now encodes — **"missing record is data, failure to reach the server is an exception"** — and why that split keeps the UI code free of `try/catch` for expected cases.
+- **TODO:** Optional DRY refactor (`Result<T>` generic instead of two identical unions). Handle `AbortError` separately from real failures. Next slice: the list page (pagination + search + loading/error), then the module's unit test.
