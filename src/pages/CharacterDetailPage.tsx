@@ -11,7 +11,7 @@ export function CharacterDetailPage() {
   const closeTo = `/characters?${buildCatalogSearchParams(page, search).toString()}`;
 
   return (
-    <aside aria-label="Character details">
+    <aside className="detail-panel" aria-label="Character details">
       <Link to={closeTo}>Close</Link>
 
       {isLoading && <output>Loading character...</output>}

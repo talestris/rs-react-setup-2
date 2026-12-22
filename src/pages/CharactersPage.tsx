@@ -17,8 +17,8 @@ export function CharactersPage() {
   }, [isPageValid, search, setSearchParams]);
 
   return (
-    <div>
-      <section>
+    <div className="catalog-layout">
+      <section className="catalog-main">
         <h2>Characters</h2>
         <SearchBar
           key={search}

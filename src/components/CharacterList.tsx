@@ -12,7 +12,7 @@ export function CharacterList({ characters, page, search }: CharacterListProps) 
   const queryString = buildCatalogSearchParams(page, search).toString();
 
   return (
-    <ul>
+    <ul className="character-list">
       {characters.map((character) => (
         <li key={character.id}>
           <CharacterCard character={character} queryString={queryString} />

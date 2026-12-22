@@ -8,7 +8,7 @@ interface CharacterCardProps {
 
 export function CharacterCard({ character, queryString }: CharacterCardProps) {
   return (
-    <article>
+    <article className="character-card">
       <Link to={`/characters/${character.id}?${queryString}`}>
         <img src={character.image} alt="" width={80} height={80} />
         <div>
