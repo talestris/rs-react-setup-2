@@ -7,7 +7,7 @@ export const mockRick: Character = {
   species: 'Human',
   type: '',
   gender: 'Male',
-  origin: { name: 'Earth (C-137)', url: '' },
+  origin: { name: 'Mock Earth (C-137)', url: '' },
   location: { name: 'Citadel of Ricks', url: '' },
   image: 'https://rickandmortyapi.com/',
 };

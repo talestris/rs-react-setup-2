@@ -91,7 +91,7 @@ describe('Character detail, About, and 404 routes', () => {
 
     await user.click(await screen.findByRole('link', { name: /Rick Sanchez/iu }));
     const panel = await screen.findByRole('complementary', { name: 'Character details' });
-    expect(panel).toHaveTextContent('Origin: Earth (C-137)');
+    expect(panel).toHaveTextContent('Origin: Mock Earth (C-137)');
 
     await user.click(screen.getByRole('link', { name: 'Close' }));
     expect(
