@@ -1,7 +1,7 @@
 export function AboutPage() {
   return (
-    <section>
-      <h2>About</h2>
+    <section className="about">
+      <h2 className="about-title">About</h2>
       <p>Character Catalog - SPA built as part of the RS School React course</p>
       <p>Author: talestris</p>
       <p>

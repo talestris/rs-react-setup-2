@@ -13,16 +13,31 @@ interface CatalogContentProps {
   onPageChange: (nextPage: number) => void;
 }
 
-export function CatalogContent({
-  isLoading,
-  outcome,
-  page,
-  search,
-  onRetry,
-  onResetSearch,
-  onGoToFirstPage,
-  onPageChange,
-}: CatalogContentProps) {
+interface EmptyStateProps {
+  page: number;
+  search: string;
+  onResetSearch: () => void;
+  onGoToFirstPage: () => void;
+}
+
+function EmptyCatalogState({ page, search, onResetSearch, onGoToFirstPage }: EmptyStateProps) {
+  return (
+    <div>
+      <p>{search ? `No characters found for "${search}".` : `Page ${page} does not exist.`}</p>
+      <button
+        type="button"
+        onClick={search ? onResetSearch : onGoToFirstPage}
+        className="btn btn-to-start"
+      >
+        {search ? 'Reset search' : 'Go to first page'}
+      </button>
+    </div>
+  );
+}
+
+export function CatalogContent(props: CatalogContentProps) {
+  const { isLoading, outcome, page, search, onRetry, onPageChange } = props;
+
   if (isLoading) {
     return <output>Loading characters...</output>;
   }
@@ -31,7 +46,7 @@ export function CatalogContent({
     return (
       <div role="alert">
         <p>Error: {outcome.message}</p>
-        <button type="button" onClick={onRetry}>
+        <button type="button" onClick={onRetry} className="btn btn-retry">
           Retry
         </button>
       </div>
@@ -40,12 +55,12 @@ export function CatalogContent({
 
   if (outcome?.status === 'not-found') {
     return (
-      <div>
-        <p>{search ? `No characters found for "${search}".` : `Page ${page} does not exist.`}</p>
-        <button type="button" onClick={search ? onResetSearch : onGoToFirstPage}>
-          {search ? 'Reset search' : 'Go to first page'}
-        </button>
-      </div>
+      <EmptyCatalogState
+        page={page}
+        search={search}
+        onResetSearch={props.onResetSearch}
+        onGoToFirstPage={props.onGoToFirstPage}
+      />
     );
   }
 

@@ -19,7 +19,7 @@ export function CharacterDetailPage() {
       {outcome?.status === 'error' && (
         <div role="alert">
           <p>Error: {outcome.message}</p>
-          <button type="button" onClick={retry}>
+          <button type="button" onClick={retry} className="btn btn-retry-error">
             Retry
           </button>
         </div>

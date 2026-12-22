@@ -6,11 +6,12 @@ interface PaginationProps {
 
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   return (
-    <nav aria-label="Pagination">
+    <nav aria-label="Pagination" className="pagination">
       <button
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
+        className="btn btn-prev"
       >
         Previous
       </button>
@@ -21,6 +22,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         type="button"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
+        className="btn btn-next"
       >
         Next
       </button>

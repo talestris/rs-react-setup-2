@@ -19,7 +19,7 @@ export function CharactersPage() {
   return (
     <div className="catalog-layout">
       <section className="catalog-main">
-        <h2>Characters</h2>
+        <h2 className="catalog-title">Characters</h2>
         <SearchBar
           key={search}
           initialSearch={search}
