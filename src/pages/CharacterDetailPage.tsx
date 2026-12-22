@@ -25,7 +25,7 @@ export function CharacterDetailPage() {
         </div>
       )}
 
-      {outcome?.status === 'not-found' && <p>Character not found</p>}
+      {outcome?.status === 'not-found' && <p>Character not found.</p>}
 
       {outcome?.status === 'success' && (
         <div>
