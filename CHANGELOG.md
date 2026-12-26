@@ -1,1 +1,75 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-26 — State library: Zustand
+
+- **Did:** Chose the state library before any store code was written.
+- **Options considered:** Redux Toolkit vs Zustand; criteria: structure vs boilerplate, selective subscriptions, immutability model, tooling/middleware, testing/resetting, pairing with the Task 4 query library (RTK → RTK Query, Zustand → TanStack Query). Reading: `docs/state-management.md` → _Theory_ and _Questions to weigh_.
+- **Decision & justification:** Zustand — fits a small solo educational project, and will be paired with TanStack Query in Task 4.
+- **Concepts explained:** —
+- **TODO:** Store shape, context-vs-store, persistence, router, testing, E2E decisions still open.
+
+## 2026-12-26 — Store shape
+
+- **Did:** Defined what lives in stores, the cart item shape, and what is derived.
+- **Options considered:** Products in the store (own store/slice with `products`, `loading`, `error`, `fetchProducts`) migrating to TanStack Query later vs keeping them out; cart item as `{ id, quantity }` (lookup product by id) vs a snapshot copy of the product; storing totals/count in state vs deriving them via selectors/helpers.
+- **Decision & justification:** Products (read-only server data) live in Zustand separately from cart; cart is client state in its own Zustand store with `items` and actions `addItem`/`removeItem`/`updateQuantity`/`clearCart`. Cart item is a **product snapshot** — makes the cart self-contained, renders immediately from localStorage on reload without waiting for the API, and totals don't need to join cart with products. Only `items` + actions are stored; `totalCount`, `totalPrice`, `isEmpty` are derived via selectors/helpers — storing `totalPrice` separately would risk forgetting to recalculate it in one of the actions. Selectors planned: per-card quantity by id (primitive number to avoid re-rendering other cards), cart `items` + actions, `totalCount`/`totalPrice` for badge/flyout.
+- **Concepts explained:** Trade-off of snapshot items (stale price if server changes) noted; derived vs stored state.
+- **TODO:** Decide separate store vs slice for products when structuring files; context-vs-store, persistence, router, testing, E2E decisions still open.
+
+## 2026-12-26 — Context vs store (theme vs cart) — rationale for Feature 6
+
+- **Did:** Decided what belongs in React Context and what belongs in the Zustand store, and how the theme state is kept.
+- **Options considered:** Theme in Context + cart in Zustand vs cart in Context; where the theme value lives and how it is applied. Criteria: how often the value changes, number of consumers, absence of selective subscriptions in Context vs Zustand selectors. Reading: `docs/context-api.md` → _Understanding Context API_.
+- **Decision & justification (student's words):** React Context has no selective subscriptions — any change to the provider value re-renders every consumer. The theme changes rarely (only on a toggle click), so the built-in Context API is fully sufficient. The cart changes often, and in Context every click (add/remove/change quantity) would re-render all product cards in the catalogue. In Zustand components subscribe via selectors only to the slice they need, so a click re-renders only the affected card and the quantity counter. Hence theme → Context, cart → Zustand. Theme state (`'light' | 'dark'`) is kept in `ThemeProvider` via `useState` with lazy initialisation from `localStorage` (default `'light'`) so the saved theme is picked up immediately without a flash; a `useEffect` updates the `data-theme` attribute on `document.documentElement` (`<html>`) and writes the new value to `localStorage`; styles will use CSS variables (`[data-theme='light']`, `[data-theme='dark']`).
+- **Concepts explained:** Context re-render behaviour vs selective subscriptions; lazy initialisation to avoid theme flash; `useEffect` as the one allowed direct DOM touch point; CSS variables per theme.
+- **TODO:** Decide separate store vs slice for products; persistence approach, router, testing, E2E decisions still open.
+
+## 2026-12-26 — Cart persistence: Zustand `persist` middleware
+
+- **Did:** Chose how the cart is persisted to `localStorage`.
+- **Options considered:** A — Zustand `persist` middleware (with `partialize` to store only `items`); B — custom sync via `localStorage` read on init + `store.subscribe`/hook write. Criteria: where sync logic lives, hydration on load, what is persisted, malformed/old data handling, test isolation, amount of manual code. Reading: Zustand docs → _Persisting store data_ and _Testing_; `docs/state-management.md` → Zustand path.
+- **Decision & justification (student's words):** Option A (`persist`) — less manual boilerplate: it handles synchronous hydration on load, writing on changes, and safe JSON parsing; via `partialize` only the `items` array gets into `localStorage` (no actions/extra fields); test isolation is easy — in `beforeEach` clear storage (`localStorage.clear()`) and reset state via `setState({ items: [] })`.
+- **Concepts explained:** Notes: `persist` parses JSON but does not validate shape (optional `version`/`migrate`/`merge`); with `persist` enabled `setState` also writes to storage, so test reset order matters.
+- **TODO:** Decide separate store vs slice for products; router, testing, E2E decisions still open.
+
+## 2026-12-26 — Router: TanStack Router with hash history
+
+- **Did:** Chose the routing approach; noted that deployment is already automated via `main:.github/workflows/pages.yml`, triggered when CI succeeds on `state-management_*` branches (lint, format, coverage, build, e2e).
+- **Options considered:** React Router vs TanStack Router vs no router (state-based view switching). Criteria: what "cart persists across navigation" (Feature 4) actually requires and how to verify it in E2E, setup cost vs prior Routing-task experience, behaviour on static GitHub Pages hosted under `--base .../state-management/` on reload/deep link, ecosystem pairing with TanStack Query, effect on unit tests and Playwright. Reading: `docs/router.md`.
+- **Decision & justification (student's words):** TanStack Router with `createHashHistory` and two code-defined routes — `/` for the catalogue and `/cart` for the cart, plus a persistent cart summary/flyout in the root layout. Reasons: wants to get familiar with the TanStack ecosystem now since TanStack Query is planned for the next task; `createHashHistory` solves static hosting (reloading `/#/cart` gives no 404); real routes make "cart persists across navigation" demonstrable in E2E.
+- **Concepts explained:** GitHub Pages deploy workflow triggers after CI success; base-path implications for static hosting; hash history vs browser history on static hosting.
+- **TODO:** Decide separate store vs slice for products (and `products.json` vs FakeStore API); plan components; testing strategy and E2E scope decisions still open.
+
+## 2026-12-26 — Project plan, product source, store layout
+
+- **Did:** Sketched the file/component plan and closed the products-source and store-layout sub-decisions before coding.
+- **Options considered:** Products from FakeStore API (real `fetchProducts` with loading/error) vs local `products.json`; criteria: exercising loading/error states, CI determinism (unit tests mock `fetch`, Playwright stubs via `page.route`), external dependency. One store with slices vs two independent stores (`useProductsStore`, `useCartStore`); criteria: persistence only needed for cart, per-store test isolation/reset.
+- **Decision & justification (student's words):** FakeStore API — exercises real `fetchProducts` with `isLoading`/error handling; tests stay deterministic via mocked `fetch` in unit tests and `page.route` in Playwright. Two independent stores — `persist` is needed only for the cart, and each store is simpler to test and reset in `beforeEach`.
+- **Plan:** `src/types/shop.ts` (`Product`, `CartItem`, `Theme`); `src/store/useProductsStore.ts` (`products`, `isLoading`, `error`, `fetchProducts`); `src/store/useCartStore.ts` with `persist` (`items`, actions, selectors `selectTotalCount`/`selectTotalPrice`); `src/context/ThemeContext.tsx` (`ThemeContext`, `ThemeProvider`, `useTheme`); `components/Header.tsx` (navigation, cart badge, theme toggle), `components/CartFlyout.tsx` (persistent summary in root layout), `components/ProductCard.tsx`; `pages/CatalogPage.tsx`, `pages/CartPage.tsx`; `router.tsx` (TanStack Router `createHashHistory`, `/` and `/cart`, root layout); `index.css` (styles + CSS variables for themes).
+  Subscriptions: Header reads theme/toggleTheme + `totalCount`; CartFlyout reads primitive `totalCount`/`totalPrice`; CatalogPage reads `products`/`isLoading`/`error` and calls `fetchProducts`; ProductCard subscribes only to its own item quantity by id (number) + `addItem` to avoid re-rendering other cards; CartPage reads `items`/`totalPrice` and calls `updateQuantity`/`removeItem`/`clearCart`.
+- **Concepts explained:** Partial subscriptions via primitive selectors; persist scoped to cart store only.
+- **TODO:** Unit-testing strategy and E2E scope/structure decisions still open; then install Zustand/TanStack Router and start implementation.
+
+## 2026-12-26 — Unit-testing strategy
+
+- **Did:** Planned what is tested at store level, component level, and context level, and how tests stay isolated.
+- **Options considered:** Store logic tested in isolation (actions, selectors, persist rehydrate) vs only through components; mocking `fetch` via `vi.stubGlobal('fetch', ...)`; testing `ThemeProvider` with a test consumer component vs through `Header`; resetting stores/storage/DOM attribute between tests; rendering router-dependent components with a reusable helper using `createMemoryHistory`; leaving only real end-to-end flows (navigation, reload on built app) to Playwright to avoid duplication. Reading: `docs/README.md` → Vitest / RTL, Zustand _Testing_.
+- **Decision & justification (student's words):** Isolated store tests — `useCartStore`: `addItem` (new and repeat item), `removeItem`, `updateQuantity` (including `<= 0` edge), `clearCart`, `selectTotalCount`/`selectTotalPrice`, restore from `localStorage` via `persist.rehydrate()`; `useProductsStore`: `fetchProducts` loading/success/network-error via `vi.stubGlobal('fetch', ...)`. RTL component tests by user-visible behaviour: `ProductCard` (add click), `CatalogPage` (loading, error, list), `CartPage` (quantity change, removal, clear, empty state), `Header` and `CartFlyout` (badge and total). `ThemeContext`: `ThemeProvider` with a test consumer — initial value, reading saved theme from `localStorage`, light/dark toggle, `document.documentElement.dataset.theme` update, writing to `localStorage`. Isolation: in `beforeEach` — `localStorage.clear()`, reset both stores via `setState(...)`, clear `document.documentElement.dataset.theme`; in `afterEach` — `vi.unstubAllGlobals()`. Router-dependent components get a reusable test helper with `createMemoryHistory`. Playwright kept only for end-to-end user scenarios with real navigation and `page.reload()` against the built app.
+- **Concepts explained:** Note on reset order (`localStorage.clear()` before `setState` because persisted `setState` writes back); decide `updateQuantity` behaviour at `<= 0` and cover it with a test.
+- **TODO:** E2E scope/structure decision still open; then install Zustand/TanStack Router and start implementation.
+
+## 2026-12-26 — E2E scope & structure (Playwright)
+
+- **Did:** Planned Playwright scenarios, network stubbing, test isolation, and spec organization.
+- **Options considered:** Scenarios: add to cart, cart management (quantity/remove/clear), persistence across navigation and reload, theme toggle; network: `page.route` for `https://fakestoreapi.com/products` with a fixed fixture vs hitting the real API (criteria: CI determinism, speed, rate limits, what the test proves); isolation: fresh Playwright `BrowserContext` per test vs `addInitScript` clearing; organization: page-object/helper structure vs inline role-based locators in specs with shared fixtures. Reading: Playwright docs → _Mock APIs_, _Locators_, _Browser contexts_ / test isolation.
+- **Decision & justification (student's words):** All in `e2e/shop.spec.ts`: (1) adding to cart updates header badge and flyout total; (2) on `/#/cart` quantity (+/−) and item removal recalculate total; (3) after adding an item, navigating between `/` and `/cart` (asserting URL) and `page.reload()` keep cart contents; (4) theme toggle changes `data-theme` on `<html>` from light to dark and persists after `page.reload()`. `beforeEach` intercepts `https://fakestoreapi.com/products` via `page.route` returning a fixed 2–3 product array from `e2e/fixtures.ts` for speed and stable CI without external API. Isolation via the default clean `BrowserContext` per test (no `addInitScript` clearing) so `reload` inside a test proves real `localStorage` persistence while tests start clean. Organization: option B — inline role-based locators (`getByRole`, `getByText`) in the spec with the product fixture in `fixtures.ts`; for four scenarios this is simpler and more transparent than heavy PageObject classes, and semantic roles are resilient to markup changes.
+- **Concepts explained:** —.
+- **TODO:** Installation (Zustand, TanStack Router) and implementation to start.
+
+## 2026-12-26 — Dependencies installed
+
+- **Did:** Installed `zustand` (^5.1.1) and `@tanstack/react-router` (^1.172.1) via pnpm (local proxy `127.0.0.1:12334`).
+- **Options considered:** — (follows the logged state-library and router decisions).
+- **Decision & justification:** —.
+- **Concepts explained:** —.
+- **TODO:** Implement types + cart store → products store → theme context → components/pages/router → unit tests → E2E → styles → verify lint/format/coverage/build.
