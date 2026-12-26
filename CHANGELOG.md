@@ -73,3 +73,11 @@
 - **Decision & justification:** —.
 - **Concepts explained:** —.
 - **TODO:** Implement types + cart store → products store → theme context → components/pages/router → unit tests → E2E → styles → verify lint/format/coverage/build.
+
+## 2026-12-27 — Types and cart store implemented
+
+- **Did:** Student wrote `src/types/shop.ts` (`Theme`, `Product`, `CartItem extends Product` with `quantity`) and `src/store/useCartStore.ts` — Zustand store with `persist`.
+- **Details:** `addItem` increments quantity for an existing item or adds a snapshot with quantity 1 (immutable updates); `removeItem`; `updateQuantity` removes the item when `quantity <= 0`; `clearCart`; `selectTotalCount` and `selectTotalPrice` (rounds to cents via `Math.round(rawTotal * 100) / 100`); `persist` uses custom key `talestris-mini-shop-cart` and `partialize` persists only `items`.
+- **Student's decisions:** `updateQuantity <= 0` removes the item from the cart; custom `localStorage` key to avoid confusion during cross-check; total rounded to cents in `selectTotalPrice`.
+- **Concepts explained (review notes):** Snapshot price is taken on first add and is not refreshed by later `addItem` calls (consistent with snapshot choice); `updateQuantity` for unknown id returns a new array without changes (harmless). Lint, format, and `tsc --noEmit` pass.
+- **TODO:** Tests for cart store; products store; theme context; components/pages/router; unit tests; E2E; styles.
