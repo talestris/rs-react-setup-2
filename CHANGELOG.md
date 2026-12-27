@@ -81,3 +81,10 @@
 - **Student's decisions:** `updateQuantity <= 0` removes the item from the cart; custom `localStorage` key to avoid confusion during cross-check; total rounded to cents in `selectTotalPrice`.
 - **Concepts explained (review notes):** Snapshot price is taken on first add and is not refreshed by later `addItem` calls (consistent with snapshot choice); `updateQuantity` for unknown id returns a new array without changes (harmless). Lint, format, and `tsc --noEmit` pass.
 - **TODO:** Tests for cart store; products store; theme context; components/pages/router; unit tests; E2E; styles.
+
+## 2026-12-27 — Products store implemented
+
+- **Did:** Student wrote `src/store/useProductsStore.ts` — Zustand store with `products`, `isLoading`, `error`, `fetchProducts`; `PRODUCTS_API_URL` exported constant.
+- **Details:** `fetchProducts` sets `isLoading: true, error: null`, fetches the API, throws on `!response.ok` with status in message, parses JSON as `Product[]`, sets `products`; on any error sets `error` message (`err instanceof Error ? err.message : 'Failed to load products'`); `finally` sets `isLoading: false`. No `any`; lint, format, `tsc --noEmit` pass.
+- **Review notes:** On a failed refetch, previously loaded `products` remain in state (only `error` is set) — acceptable, error state should be rendered; error is stored as a user-facing string.
+- **TODO:** Theme context; components/pages/router; unit tests; E2E; styles. Commit of products store pending.
