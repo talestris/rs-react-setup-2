@@ -17,6 +17,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from '@tanstack/react-router';
 import { ThemeProvider } from './context/ThemeContext';
 import { router } from './router';
+import './index.css';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {

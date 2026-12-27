@@ -24,6 +24,7 @@ function CartItemRow({ item, onUpdateQuantity, onRemove }: CartItemRowProps) {
         >
           -
         </button>
+        <span aria-label={`Quantity of ${item.title}`}>{item.quantity}</span>
         <button
           type="button"
           aria-label={`Increase quantity of ${item.title}`}
