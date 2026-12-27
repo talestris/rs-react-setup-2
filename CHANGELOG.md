@@ -95,3 +95,11 @@
 - **Details:** `getInitialTheme()` lazily reads `localStorage` and validates `'light' | 'dark'`, falling back to `'light'`; a single `useEffect` sets `document.documentElement.dataset.theme` and writes the theme to `localStorage`; `toggleTheme` uses functional state update wrapped in `useCallback`; context value memoised with `useMemo`; React 19 `<ThemeContext value={value}>`; `useTheme` throws if used outside `ThemeProvider`. Lint, format, `tsc --noEmit` pass.
 - **Review notes:** No remarks. `data-theme` on `<html>` is the only direct DOM access, inside `useEffect` as required.
 - **TODO:** Components/pages/router; unit tests; E2E; styles.
+
+## 2026-12-27 — UI components and pages implemented
+
+- **Did:** Student wrote `src/components/Header.tsx`, `CartFlyout.tsx`, `ProductCard.tsx`, and `src/pages/CatalogPage.tsx`, `CartPage.tsx`.
+- **Details:** `Header` — brand/nav links (`Catalog`, `Cart ({count})` via `Link`), theme toggle button showing `Theme: Light/Dark` from `useTheme`, `totalCount` selector. `CartFlyout` — `aside` with `aria-label="Cart summary"`, reads primitive `totalCount`/`totalPrice`, `View cart` link to `/cart`. `ProductCard` — subscribes only to its own quantity by id (primitive) + `addItem`, shows `In cart: n` when > 0. `CatalogPage` — `useEffect` calls `fetchProducts`, renders loading `<output>`, `role="alert"` error with `Retry` button, empty state, grid of `ProductCard`s. `CartPage` — empty state with link back, rows with aria-labelled `-`/`+`/`Remove` buttons, `Clear cart`, `Total: $...`; reads `items`, `totalCount`, `totalPrice`, actions. Lint, format, `tsc --noEmit` pass.
+- **Student's decision:** the `−` button calls `updateQuantity(id, quantity - 1)`; at quantity 1 this drops to 0 and removes the item per the `<= 0` rule.
+- **Review notes:** UI text is in English (single language for role-based E2E locators). Not yet wired into router/layout and not styled (`index.css` step pending). `App.tsx`/`App.test.tsx` still starter placeholders.
+- **TODO:** Router + `main.tsx` wiring; styles (`index.css` incl. responsive media queries); unit tests; E2E; replace starter smoke test and `e2e/example.spec.ts`.
