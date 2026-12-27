@@ -125,3 +125,12 @@
 - **Result:** `pnpm test` — 3 files, 11 tests passed; lint, format, `tsc --noEmit` pass. First test run hit a transient Vitest worker error on Windows; second run passed.
 - **Review notes:** No remarks; good branch coverage of store logic and context. Persistence test correctly handles `persist` writing on `setState` and rehydration.
 - **TODO:** Component tests (RTL) with router helper; E2E specs replacing `example.spec.ts`; README/live link in PR; final coverage/lint/format/build.
+
+## 2026-12-28 — Component tests (RTL)
+
+- **Did:** Exported `routeTree` from `src/router.tsx`; added `src/test/renderWithRouter.tsx` helper (`createMemoryHistory({ initialEntries: [path] })` + `createRouter` + `await router.load()` + `ThemeProvider`/`RouterProvider`, stubs `window.scrollTo` for jsdom/TanStack Router); wrote `Header.test.tsx`, `ProductCard.test.tsx`, `CatalogPage.test.tsx`, `CartPage.test.tsx`.
+- **Details:** `Header/CartFlyout` — cart count `Cart (2)`, `Items: 2`, `Total: $30.00`, `View cart` link, theme toggle changes button label and `data-theme`. `ProductCard` — product info, `Add to cart` increments visible `In cart: n` and store state. `CatalogPage` — rendered list from mocked `fetch`, error alert with status + `Retry` refetch, empty state `No products found`. `CartPage` — empty state + navigation back to `/`, `+`/`−` quantity and total (`within(main)` to avoid matching flyout total), `−` at 1 removes item, `Remove`, `Clear cart`.
+- **Issue fixed:** failing `screen.getByText('Total: $40.00')` was a duplicate match — same text rendered by `CartFlyout` in root layout and `CartPage`; resolved with `within(screen.getByRole('main'))`. Added `window.scrollTo = () => {}` in helper to silence jsdom "not implemented" warning from router scrolling.
+- **Result:** `pnpm test` — 7 files, 19 tests passed; `pnpm coverage` — statements 100%, branches 94.87%, functions 100%, lines 100% (thresholds statements ≥80 / branches ≥50 / functions ≥50 / lines ≥80); lint, format, `tsc --noEmit` pass.
+- **Review notes:** No blockers. `window.scrollTo` stub could later live in `vitest.setup.ts` (fine in helper).
+- **TODO:** E2E specs (`e2e/shop.spec.ts`, `e2e/fixtures.ts`) and remove `e2e/example.spec.ts`; README/live link in PR; final checks.

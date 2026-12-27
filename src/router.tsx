@@ -36,7 +36,7 @@ const cartRoute = createRoute({
   component: CartPage,
 });
 
-const routeTree = rootRoute.addChildren([catalogRoute, cartRoute]);
+export const routeTree = rootRoute.addChildren([catalogRoute, cartRoute]);
 
 export const router = createRouter({ routeTree, history: createHashHistory() });
 
