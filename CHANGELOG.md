@@ -103,3 +103,10 @@
 - **Student's decision:** the `−` button calls `updateQuantity(id, quantity - 1)`; at quantity 1 this drops to 0 and removes the item per the `<= 0` rule.
 - **Review notes:** UI text is in English (single language for role-based E2E locators). Not yet wired into router/layout and not styled (`index.css` step pending). `App.tsx`/`App.test.tsx` still starter placeholders.
 - **TODO:** Router + `main.tsx` wiring; styles (`index.css` incl. responsive media queries); unit tests; E2E; replace starter smoke test and `e2e/example.spec.ts`.
+
+## 2026-12-27 — Router and app wiring
+
+- **Did:** Student wrote `src/router.tsx` and updated `src/main.tsx`; removed starter `src/App.tsx` and `src/App.test.tsx`; added dev-server settings to `vite.config.ts`.
+- **Details:** `RootLayout` renders `Header`, `CartFlyout`, `<main><Outlet /></main>`; routes `/` (CatalogPage) and `/cart` (CartPage) parented to root route; `createRouter({ routeTree, history: createHashHistory() })`; module augmentation via `declare module '@tanstack/react-router' { interface Register { router: typeof router } }`. `ThemeProvider` wraps `RouterProvider` in `main.tsx` (context available app-wide). `vite.config.ts`: `server: { open: true, host: '127.0.0.1', port: 3000 }` (dev only; does not affect `preview` on 4173 used by Playwright). Lint, format, `tsc --noEmit`, `build` pass.
+- **Review notes:** Typo `rootRout` → should be renamed `rootRoute`; no unit tests exist yet (until unit-test step); `e2e/example.spec.ts` still targets starter heading and must be replaced in E2E step.
+- **TODO:** Fix `rootRoute` naming; styles (`index.css`); unit tests; E2E; rationale check (already in CHANGELOG), live link in PR; final lint/format/coverage/build.
