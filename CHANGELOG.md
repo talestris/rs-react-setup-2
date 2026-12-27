@@ -134,3 +134,10 @@
 - **Result:** `pnpm test` — 7 files, 19 tests passed; `pnpm coverage` — statements 100%, branches 94.87%, functions 100%, lines 100% (thresholds statements ≥80 / branches ≥50 / functions ≥50 / lines ≥80); lint, format, `tsc --noEmit` pass.
 - **Review notes:** No blockers. `window.scrollTo` stub could later live in `vitest.setup.ts` (fine in helper).
 - **TODO:** E2E specs (`e2e/shop.spec.ts`, `e2e/fixtures.ts`) and remove `e2e/example.spec.ts`; README/live link in PR; final checks.
+
+## 2026-12-28 — E2E tests (Playwright)
+
+- **Did:** Student added `e2e/fixtures.ts` (3 mock products with data-URI SVG placeholder image) and `e2e/shop.spec.ts` (renamed/replaced `e2e/example.spec.ts`).
+- **Details:** `beforeEach` stubs `https://fakestoreapi.com/products` via `page.route(... route.fulfill({ json: mockProducts }))`. Four scenarios: (1) add a specific product (`listitem` filtered by title → `Add to cart`) → header `Cart (1)`, flyout `Cart summary` shows `Items: 1` and `Total: $15.50`; (2) add Mug + Mouse, click `View cart`, assert URL `/#/cart`, `+` on Mug → quantity 2 and `Total: $60.99`, `Remove Wireless Mouse` → hidden, `Clear cart` → empty state; (3) add Mechanical Keyboard, click `Cart (1)` → URL `/#/cart`, `page.reload()` → item + `Total: $89.00` still shown, click `Catalog` → badge `Cart (1)` preserved; (4) `data-theme` starts `light`, click `Theme: Light` → `dark` + label `Theme: Dark`, `reload()` → `dark` persists. `pnpm e2e` — 4 passed (7.0s) against built app; lint, format, `tsc --noEmit` pass.
+- **Review notes:** Fixed data-URI SVG namespace in `fixtures.ts` (`xmlns="http://www.w3.org/2000/svg"`). Scenarios rely only on user-visible roles/text/URLs; each test uses fresh Playwright context for storage isolation.
+- **TODO:** Commit E2E; README rationale / live link in PR; final full check.
