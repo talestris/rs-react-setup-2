@@ -87,4 +87,11 @@
 - **Did:** Student wrote `src/store/useProductsStore.ts` — Zustand store with `products`, `isLoading`, `error`, `fetchProducts`; `PRODUCTS_API_URL` exported constant.
 - **Details:** `fetchProducts` sets `isLoading: true, error: null`, fetches the API, throws on `!response.ok` with status in message, parses JSON as `Product[]`, sets `products`; on any error sets `error` message (`err instanceof Error ? err.message : 'Failed to load products'`); `finally` sets `isLoading: false`. No `any`; lint, format, `tsc --noEmit` pass.
 - **Review notes:** On a failed refetch, previously loaded `products` remain in state (only `error` is set) — acceptable, error state should be rendered; error is stored as a user-facing string.
-- **TODO:** Theme context; components/pages/router; unit tests; E2E; styles. Commit of products store pending.
+- **TODO:** Theme context; components/pages/router; unit tests; E2E; styles.
+
+## 2026-12-27 — Theme context implemented
+
+- **Did:** Student wrote `src/context/ThemeContext.tsx`: `THEME_STORAGE_KEY = 'talestris-mini-shop-theme'`, `ThemeContextValue { theme, toggleTheme }`, `ThemeProvider`, `useTheme`.
+- **Details:** `getInitialTheme()` lazily reads `localStorage` and validates `'light' | 'dark'`, falling back to `'light'`; a single `useEffect` sets `document.documentElement.dataset.theme` and writes the theme to `localStorage`; `toggleTheme` uses functional state update wrapped in `useCallback`; context value memoised with `useMemo`; React 19 `<ThemeContext value={value}>`; `useTheme` throws if used outside `ThemeProvider`. Lint, format, `tsc --noEmit` pass.
+- **Review notes:** No remarks. `data-theme` on `<html>` is the only direct DOM access, inside `useEffect` as required.
+- **TODO:** Components/pages/router; unit tests; E2E; styles.
