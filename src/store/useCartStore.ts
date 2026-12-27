@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CartItem, Product } from '../types/shop';
 
+export const CART_STORAGE_KEY = 'talestris-mini-shop-cart';
+
 export interface CartState {
   items: CartItem[];
   addItem: (product: Product) => void;
@@ -60,7 +62,7 @@ export const useCartStore = create<CartState>()(
       },
     }),
     {
-      name: 'talestris-mini-shop-cart',
+      name: CART_STORAGE_KEY,
       partialize: (state) => ({ items: state.items }),
     },
   ),
