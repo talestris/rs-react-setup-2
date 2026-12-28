@@ -148,3 +148,9 @@
 - **Feature 6 rationale:** Included the student's own rationale (Context has no selective subscriptions and theme changes rarely; cart changes often and would re-render all product cards in Context, while Zustand selectors limit updates to the affected card/counter) — expanded from the student's words recorded in the `Context vs store` entry above.
 - **Result:** `pnpm format`, `pnpm verify:harness` pass after formatting README with Oxfmt. Student reported CI passed, deploy succeeded, PR opened into `state-management`, and live link submitted for cross-check.
 - **TODO:** Commit README; optional final full `lint/format/coverage/build/e2e` run before review.
+
+## 2026-12-28 — Favicon
+
+- **Did:** Student added `public/favicon.ico` and `<link rel="icon" type="image/x-icon" href="/favicon.ico" />` in `index.html` (inside `<head>`, outside the `AI-COACH-RULES` block). AI re-ran Oxfmt on `index.html` (student's editor had re-indented it).
+- **Verification:** `pnpm lint`, `pnpm format`, `pnpm build` pass; Vite copies `favicon.ico` to `dist/` and rewrites the href with `--base` (checked with a test base path). Commit pending push.
+- **TODO:** Push; confirm favicon on GitHub Pages after deploy.
